@@ -1,6 +1,27 @@
 import pytest
+from pydantic import ValidationError
 from data_validation_and_transformation.post import Post
-from data_validation_and_transformation.filter_posts import filter_posts
+from data_validation_and_transformation.filter_posts import filter_posts, validate_post
+
+
+class TestValidatePost:
+    """Tests for the validate_post function."""
+
+    def test_valid_dict_returns_post(self):
+        """A valid post dict should return a Post instance."""
+        data = {"userId": 1, "id": 1, "title": "Test Title", "body": "Test body."}
+        result = validate_post(data)
+        assert isinstance(result, Post)
+        assert result.userId == 1
+        assert result.id == 1
+        assert result.title == "Test Title"
+        assert result.body == "Test body."
+
+    def test_invalid_dict_raises_validation_error(self):
+        """An invalid post dict should raise a ValidationError."""
+        data = {"userId": -1, "id": 1, "title": "Bad", "body": "Negative userId."}
+        with pytest.raises(ValidationError):
+            validate_post(data)
 
 
 class TestFilterPosts:
